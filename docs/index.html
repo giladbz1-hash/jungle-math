@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ג׳ונגל החשבון</title>
+<meta name="claude:search" content="Hebrew math runner game for children from kindergarten to fifth grade. A 3D animal runs through a jungle and passes the gate with the right answer. Correct answers send the runner on the best path collecting bananas. A grown-up picks topics, exact numbers, speed and scoring. Has a journey map, animal friends, an animated camp to build, outfits to buy and a sticker album. Endless runner, times tables practice, educational game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="רצים בג׳ונגל, פותרים תרגילים ובונים מחנה.">
+<meta name="theme-color" content="#0e4a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ג׳ונגל החשבון">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<p id="load">נכנסים לג׳ונגל…</p>
+<noscript>המשחק צריך JavaScript.</noscript>
+
+<main id="home" hidden>
+  <header>
+    <button id="parentBtn" class="round" aria-label="הגדרות להורים, לחיצה ארוכה"></button>
+    <h1>ג׳ונגל החשבון</h1>
+    <button id="soundBtn" class="round" aria-label="צליל"></button>
+  </header>
+  <p id="hello"></p>
+  <button id="camR" class="round side" aria-label="ימינה במחנה"><svg><path d="M9 5l7 7-7 7"/></svg></button><button id="camL" class="round side" aria-label="שמאלה במחנה"><svg><path d="M15 5l-7 7 7 7"/></svg></button>
+  <footer>
+    <button id="goal" hidden></button>
+    <button id="play" class="go"><span id="playT">יוצאים למסע</span><small id="playS"></small></button>
+    <nav>
+      <button data-open="map"><svg><use href="#i-map"/></svg>מפה</button>
+      <button data-open="friends"><svg><use href="#i-paw"/></svg>חברים</button>
+      <button data-open="camp"><svg><use href="#i-tent"/></svg>מחנה</button>
+      <button data-open="closet"><svg><use href="#i-hat"/></svg>ארון</button>
+      <button data-open="album"><svg><use href="#i-star"/></svg>אלבום</button>
+    </nav>
+  </footer>
+</main>
+
+<section id="hud" hidden>
+  <div id="bar">
+    <button id="pauseBtn" class="round" aria-label="הפסקה"><svg><use href="#i-pause"/></svg></button>
+    <div id="prog"><i></i><b></b></div>
+    <div id="bans" class="tag"></div>
+  </div>
+  <div id="q" role="status"><p id="qT"></p><div id="qP"></div><div id="qX" dir="ltr"></div><button id="say" aria-label="הקראת השאלה"><svg><use href="#i-say"/></svg></button></div>
+  <div id="sub"><span id="lives"></span><span id="combo"></span></div>
+  <div id="toast" aria-live="polite"></div>
+  <div id="ans" dir="ltr"><button></button><button></button><button></button></div>
+</section>
+
+<div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="note" role="status"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><g class="fill"><ellipse cx="12" cy="16.500" rx="5" ry="4"/><circle cx="5.500" cy="11" r="2.200"/><circle cx="9.500" cy="6.500" r="2.300"/><circle cx="14.500" cy="6.500" r="2.300"/><circle cx="18.500" cy="11" r="2.200"/></g></symbol>
+  <symbol id="i-tent" viewBox="0 0 24 24"><path d="M12 4L3 20h18zM12 11l-4 9M12 11l4 9M12 4l2-2M12 4l-2-2"/></symbol>
+  <symbol id="i-hat" viewBox="0 0 24 24"><path class="fill" d="M7 15V9q0-4 5-4t5 4v6z"/><path d="M2.500 16.500q9.500 4.500 19 0"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path class="fill" d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-say" viewBox="0 0 24 24"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path class="fill" d="M5 10h14v11H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path class="fill" d="M12 21C-2 12 5 2 12 8c7-6 14 4 0 13z"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><path fill="#ffd23a" stroke="#7a4a1c" stroke-width="1.600" stroke-linejoin="round" d="M17.500 2.500l2.300.8c.2 1.600 0 2.400-.4 3.300C20 14 14.500 20.800 5 21l-1.800-1.600.8-1.900C10.500 16.500 15.500 11.500 17 6z"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 64 56"><path fill="#a9652f" d="M4 26h56v26H4z"/><path fill="#c98242" d="M4 26V18Q4 4 18 4h28q14 0 14 14v8z"/><path fill="#ffce3a" d="M12 4h7v48h-7zM45 4h7v48h-7zM4 23h56v6H4zM26 20h12v15H26z"/><circle cx="32" cy="27" r="3" fill="#5a3820"/></symbol>
+</svg>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

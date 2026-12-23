@@ -1,0 +1,11 @@
+import { serve, chromium } from './serve.mjs'; import assert from 'assert'; const s = serve(8129), out = process.argv[2], b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 780 } }), err = []; p.on('pageerror', e => err.push(e.message));
+await p.goto('http://localhost:8129/'); await p.waitForTimeout(900); await p.click('[data-g=b]'); await p.click('#w');
+for (let i = 0; i < 6; i++) { await p.evaluate(i => { const g = __game, W = g.W; Object.assign(g.cfg, { obst: 0, think: 30, speed: 1, auto: false }); g.start(i * 5, 'chest'); W.items.slice().forEach(W.kill); W.spawn('log', 0, -5.5); W.spawn('plant', 2, -5.5); W.spawn('plant', 0, -13); W.spawn('log', 2, -13); }, i); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/r${i}.png` }); }
+// פגיעה בכל סוג עדיין נספרת, וקפיצה עוברת
+await p.evaluate(() => { const g = __game; g.start(5, 'chest'); g.run.ban = 9; g.run.shield = false; g.W.items.slice().forEach(g.W.kill); g.W.spawn('plant', 1, -3); }); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => __game.run.ban), 7);
+// סוף תחנה 5 -> חבר חדש -> תחנה 6 ; סוף תחנה 30
+const finish = async n => { await p.evaluate(n => { __game.save.stage = n; __game.start(n, 'ban'); const r = __game.run; r.right = r.asked = 10; r.over = true; __game.won(r); }, n); await p.click('[data-i="0"]'); await p.waitForTimeout(200); };
+await finish(4); const t1 = await p.innerText('#nx'); await p.click('#nx'); const t2 = await p.innerText('#card h2'); await p.click('#tk'); await p.waitForTimeout(200); console.log('after 5:', t1, '|', t2, '|', await p.innerText('#playS'));
+await finish(29); const e1 = await p.innerText('#nx'); await p.click('#nx'); await p.click('#tk'); await p.waitForTimeout(200); console.log('after 30:', e1, '|', await p.innerText('#play'));
+await p.evaluate(() => { const k = 'jungle-math-v1', o = JSON.parse(localStorage.getItem(k)); o.stage = 7; o.friends = { jag: 1 }; o.friend = 'jag'; localStorage.setItem(k, JSON.stringify(o)); }); await p.reload(); await p.waitForTimeout(900); const f = await p.evaluate(() => Object.keys(__game.save.friends)); console.log('old save friends', f); assert.deepEqual(f, ['jag', 'panda']);
+console.log('errors', err); assert(!err.length); await b.close(); s.close();
