@@ -45,9 +45,10 @@ function thumb(id) {
 const cost = p => Math.max(5, Math.round(p * cfg.price / 5) * 5);
 
 /* ---------- בית ---------- */
+const inCamp = id => save.camp[id] && !save.off[id];                      // קנוי, ולא הוסתר
 function setHero() { if (hero) W.scene.remove(hero); hero = dress(makeFriend(F(save.friend)), save.wear); W.scene.add(hero); }
 function goHome() {
-  mode = 'home'; run = null; paused = false; hush(); hide(); W.items.slice().forEach(W.kill); W.gate.visible = false; W.track.visible = false; W.camp.visible = true; W.setRegion(0); W.buildCamp(CAMP.filter(c => save.camp[c.id])); setHero();
+  mode = 'home'; run = null; paused = false; hush(); hide(); W.items.slice().forEach(W.kill); W.gate.visible = false; W.track.visible = false; W.camp.visible = true; W.setRegion(0); W.buildCamp(CAMP.filter(c => inCamp(c.id))); setHero();
   pals.forEach(p => W.scene.remove(p));
   pals = FRIENDS.filter(f => save.friends[f.id] && f.id !== save.friend).map((f, i) => { const g = makeFriend(f), a = home(i); g.position.set(a[0], 0, a[1]); g.scale.setScalar(.72); g.userData.ai = { m: 'idle', left: 1 + i * .7, x: a[0], z: a[1] }; W.scene.add(g); return g; });
   heroX = camX = camTo = clamp(camTo, -CAMW, CAMW); hero.position.set(camX, 0, 2);
@@ -57,7 +58,7 @@ function goHome() {
 const CAMW = 13; let camX = 0, camTo = 0, heroX = 0, cheer = 0;
 const home = i => [[-1.5, -.6], [1.4, -.9], [-4.6, 1.4], [4.6, 1.4], [0, -2.6]][i] || [(i * 5.3) % 20 - 10, 1.5];
 function think(a) {                                                   // לאן החבר הולך עכשיו: למתקן פנוי, או לטייל ליד הילד
-  const busy = pals.map(p => p.userData.ai.at), free = CAMP.filter(c => c.play && save.camp[c.id] && !busy.includes(c.id));
+  const busy = pals.map(p => p.userData.ai.at), free = CAMP.filter(c => c.play && inCamp(c.id) && !busy.includes(c.id));
   if (free.length && Math.random() < .6) { const c = free[rnd(free.length)]; a.go = c.id; a.at = c.id; const q = c.play(T); a.x = q[0]; a.z = Math.max(q[2], -4) + (c.id === 'train' ? 3 : .9); }
   else { a.go = null; a.at = null; a.x = clamp(camX + Math.random() * 7 - 3.5, -14, 14); a.z = Math.random() < .5 ? 1.3 + Math.random() * .5 : -1.2 - Math.random(); }
   a.m = 'walk';
@@ -136,7 +137,8 @@ function friends() {
 function buy(p, id) { if (save.ban < p) { if (id) { save.goal = id; persist(); drawHome(); } note(`חסרות עוד ${p - save.ban} בננות.${id ? ' סימנו את זה כמטרה!' : ''}`); return false; } save.ban -= p; if (save.goal === id) save.goal = null; return true; }
 function camp() {
   const n = CAMP.filter(c => save.camp[c.id]).length, reg = Math.min(REGIONS.length, save.stage / PER | 0);
-  sheet(head('בונים מחנה') + `<p class="hint">${n} מתוך ${CAMP.length} כבר במחנה. יש לך <b>${save.ban}</b> בננות.</p><div class="grid">${[...CAMP].sort((a, b) => !!save.camp[a.id] - !!save.camp[b.id] || a.p - b.p).map(c => { const own = save.camp[c.id], shut = !own && c.lock > reg; return `<div class="item${own ? ' sel' : ''}${shut ? ' shut' : ''}"><img src="${thumb(c.id)}" alt=""><b>${c.n}</b>${shut ? `<small>נפתח אחרי ${REGIONS[c.lock - 1].n}</small>` : `<button data-c="${c.id}">${own ? 'לראות' : `${BAN} ${cost(c.p)}`}</button>`}</div>`; }).join('')}</div>`, { wide: true, close: hide });
+  sheet(head('בונים מחנה') + `<p class="hint">${n} מתוך ${CAMP.length} כבר שלך. יש לך <b>${save.ban}</b> בננות. מה שקנית נשאר שלך, גם אם מסתירים אותו.</p><div class="grid">${[...CAMP].sort((a, b) => !!save.camp[a.id] - !!save.camp[b.id] || a.p - b.p).map(c => { const own = save.camp[c.id], see = inCamp(c.id), shut = !own && c.lock > reg; return `<div class="item${see ? ' sel' : ''}${shut ? ' shut' : ''}"><img src="${thumb(c.id)}" alt=""><b>${c.n}</b>${shut ? `<small>נפתח אחרי ${REGIONS[c.lock - 1].n}</small>` : own && !see ? `<small>מוסתר</small><button data-off="${c.id}">להחזיר</button>` : `<button data-c="${c.id}">${own ? 'לראות' : `${BAN} ${cost(c.p)}`}</button>${own ? `<button class="two" data-off="${c.id}">להסתיר</button>` : ''}`}</div>`; }).join('')}</div>`, { wide: true, close: hide });
+  on('[data-off]', b => { const id = b.dataset.off, c = CAMP.find(x => x.id === id), y = $('card').scrollTop; if (save.off[id]) delete save.off[id]; else save.off[id] = 1; persist(); sfx('tap'); goHome(); camp(); $('card').scrollTop = y; note(save.off[id] ? `${c.n}: לא במחנה כרגע` : `${c.n}: שוב במחנה`); });
   on('.x', hide); on('[data-c]', b => { const c = CAMP.find(x => x.id === b.dataset.c); if (save.camp[c.id]) { camTo = clamp(c.x, -CAMW, CAMW); return hide(); } if (buy(cost(c.p), c.id)) { save.camp[c.id] = 1; persist(); camTo = clamp(c.x, -CAMW, CAMW); goHome(); W.things[c.id].userData.pop = 1; cheer = 1.6; sfx('win'); W.burst(c.x, 2.5, 0, 50); note(`${c.n}: חדש במחנה!`); } });
 }
 function closet(slot = 'hat', tryOn = null) {

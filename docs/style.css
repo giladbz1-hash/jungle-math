@@ -149,3 +149,4 @@ input[type=number]{width:78px;text-align:center}input[type=text]{width:100%}
 .five{display:grid;grid-template-columns:repeat(5,auto);gap:4px}.five button{padding:6px 3px;font-size:15px}
 #ans.held button{animation:nudge 1s infinite alternate}@keyframes nudge{to{transform:translateY(-7px)}}
 .top .ed{flex:none;width:92px;background:var(--ok);color:#fff;border-radius:16px;padding:7px 8px;line-height:1.15;text-decoration:none}
+.item button.two{margin-top:6px;background:#fff8e6;color:var(--ink)}

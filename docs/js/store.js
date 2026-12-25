@@ -1,6 +1,6 @@
 import { defaults, TOPICS } from './questions.js';
 const KEY = 'jungle-math-v1';
-const fresh = () => ({ v: 1, ready: false, name: '', ban: 0, friend: 'jag', friends: {}, stage: 0, stars: {}, camp: {}, items: {}, wear: {}, goal: null, album: {}, facts: {}, tot: {}, best: 0, sound: { sfx: true, music: true }, cfg: defaults() });
+const fresh = () => ({ v: 1, ready: false, name: '', ban: 0, friend: 'jag', friends: {}, stage: 0, stars: {}, camp: {}, off: {}, items: {}, wear: {}, goal: null, album: {}, facts: {}, tot: {}, best: 0, sound: { sfx: true, music: true }, cfg: defaults() });
 function load() {
   const s = fresh();
   try {
