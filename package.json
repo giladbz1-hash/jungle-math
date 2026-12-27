@@ -1,1 +1,1 @@
-{ "name": "jungle-math", "private": true, "type": "module", "scripts": { "test": "node test/questions.test.js" }, "dependencies": {} }
+{ "name": "jungle-math", "private": true, "type": "module", "scripts": { "test": "node test/questions.test.js && node test/space.test.js" }, "dependencies": {} }
